@@ -1,3 +1,4 @@
+import os
 import gradio as gr
 from utils.resume_analyzer import ResumeAnalyzer
 from utils.ui_components import (
@@ -234,12 +235,18 @@ def prepare_model_config(
     groq_model_name: str,
 ) -> Dict:
     """Prepare model configuration based on selection."""
-    if model == "HuggingFace Inference API" and huggingface_model_name.strip():
-        return {model: huggingface_model_name}
-    elif model == "Ollama Model" and ollama_model_name.strip():
-        return {model: ollama_model_name}
-    elif model == "Groq Model" and groq_model_name.strip():
-        return {model: groq_model_name}
+    if model == "HuggingFace Inference API":
+        if huggingface_model_name.strip():
+            return {model: huggingface_model_name}
+        raise ValueError("Please enter a HuggingFace Model Name.")
+    elif model == "Ollama Model":
+        if ollama_model_name.strip():
+            return {model: ollama_model_name}
+        raise ValueError("Please enter an Ollama Model Name.")
+    elif model == "Groq Model":
+        if groq_model_name.strip():
+            return {model: groq_model_name}
+        raise ValueError("Please enter a Groq Model Name (e.g., 'llama-3.3-70b-versatile').")
     return model
 
 
@@ -248,7 +255,7 @@ def load_markdown_content_from_file(pdf_file: str) -> str:
     if not pdf_file:
         return "### No content provided"
 
-    filename = f"{pdf_file.split('/')[-1].split('.')[0]}_updated_resume.md"
+    filename = f"{os.path.splitext(os.path.basename(pdf_file))[0]}_updated_resume.md"
     return load_markdown_content(f"Resumes/{filename}")
 
 
@@ -275,9 +282,9 @@ def format_outputs(
 def create_error_message(error: Exception) -> str:
     """Create formatted error message."""
     return f"""
-        <div style='padding: 20px; background: #fee2e2; border-radius: 10px; color: #dc2626;'>
-            <h3>⚠️ Error Processing Resume</h3>
-            <p>{str(error)}</p>
-            <p>Please check your inputs and try again. If the problem persists, contact support.</p>
+        <div style='padding: 24px; background: linear-gradient(135deg, #1e1e24, #2b2b36); border-radius: 12px; color: #ff6b6b; border: 1px solid #ff4757; box-shadow: 0 8px 16px rgba(0,0,0,0.4); font-family: sans-serif;'>
+            <h3 style='margin-top: 0; display: flex; align-items: center; gap: 8px;'>⚠️ Error Processing Resume</h3>
+            <p style='background: rgba(255, 71, 87, 0.1); padding: 12px; border-radius: 8px; font-family: monospace; border-left: 4px solid #ff4757;'>{str(error)}</p>
+            <p style='margin-bottom: 0; color: #a4b0be; font-size: 0.95em;'>Please check your inputs and try again. Ensure you have entered the correct model name and API key.</p>
         </div>
     """

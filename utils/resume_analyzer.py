@@ -1,4 +1,5 @@
 import PyPDF2
+import os
 from typing import Dict, Any
 from .prompts import (
     get_resume_analyzer_prompt,
@@ -67,13 +68,14 @@ class ResumeAnalyzer:
         prompt = get_markdown_report_prompt(
             suggestions, resume_content, additional_insturctions
         )
-        filename = filename.split("/")[-1]
-        filename = filename.split(".")[0]
+        base_name = os.path.splitext(os.path.basename(filename))[0]
         response = get_response_from_llm_model(model, api_key, prompt)
-        with open(f"Resumes/{filename}_updated_resume.md", "w") as f:
+        
+        os.makedirs("Resumes", exist_ok=True)
+        with open(f"Resumes/{base_name}_updated_resume.md", "w") as f:
             f.write(response.get("content", ""))
         response["content"] = (
-            f"Your updated resume has been successfully saved as 'Resumes/{filename}_updated_resume.md' on your local device. For a summary of the modifications made, please refer to the below section. You can also view the updated version of your resume in the 'Updated Resume' section. If you’d like to make further changes, feel free to provide additional instructions in the 'Resume Analysis' section."
+            f"Your updated resume has been successfully saved as 'Resumes/{base_name}_updated_resume.md' on your local device. For a summary of the modifications made, please refer to the below section. You can also view the updated version of your resume in the 'Updated Resume' section. If you’d like to make further changes, feel free to provide additional instructions in the 'Resume Analysis' section."
         )
         return response
 
